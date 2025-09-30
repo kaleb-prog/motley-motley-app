@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Motley-Motley Mobile</title>
+<style>
+:root{--bg:#f3efe9;--card:#fff;--ink:#2b2b2b;--muted:#6b6b6b;--accent:#bfa98d;--accent2:#d4c2a8;--accent3:#a18b6d;--border:#e7e1d7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.topbar{display:flex;align-items:center;gap:.75rem;background:var(--accent2);padding:1rem;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.hamburger{background:none;border:none;font-size:1.5rem;cursor:pointer;padding:.5rem;border-radius:.5rem}
+.hamburger:active{background:rgba(0,0,0,0.1)}
+.brand{font-weight:700;font-size:1.2rem;flex:1;text-align:center}
+.who{font-weight:600;color:#3a2d1e;font-size:.85rem}
+.menu-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:200;display:none}
+.menu-overlay.open{display:block}
+.menu-drawer{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--card);transform:translateX(-100%);transition:transform 0.3s;z-index:300;box-shadow:2px 0 10px rgba(0,0,0,0.1)}
+.menu-drawer.open{transform:translateX(0)}
+.menu-header{background:var(--accent2);padding:1.5rem 1rem;border-bottom:1px solid var(--border)}
+.menu-title{font-weight:700;font-size:1.1rem}
+.menu-subtitle{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+.menu-section{padding:.75rem 0;border-bottom:1px solid var(--border)}
+.menu-label{color:var(--muted);font-size:.8rem;font-weight:600;text-transform:uppercase;padding:0 1rem;margin-bottom:.5rem}
+.menu-item{display:flex;align-items:center;gap:.75rem;padding:1rem;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-size:1rem}
+.menu-item:active{background:#f5f5f5}
+.menu-icon{font-size:1.2rem;width:1.5rem}
+.container{padding:1rem;padding-bottom:3rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.btn{width:100%;border:none;background:var(--accent3);color:#fff;padding:1.2rem;border-radius:.8rem;cursor:pointer;font-weight:600;font-size:1rem;margin:.5rem 0;transition:all 0.2s}
+.btn.secondary{background:#f8f9fa;color:var(--ink);border:1px solid var(--border)}
+.btn.back{background:var(--accent2);color:var(--ink);margin-bottom:1rem}
+.btn.text-crew{background:#007AFF;color:white;padding:.75rem 1rem;font-size:.9rem;margin:0;width:auto}
+.btn:active{transform:scale(0.95)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input{width:100%;padding:1.2rem;border:1px solid var(--border);border-radius:.8rem;background:#fff;font-size:1rem;margin-bottom:1rem}
+.pill{display:inline-block;background:var(--accent2);color:var(--ink);border-radius:999px;padding:.5rem 1rem;font-size:.85rem;font-weight:600}
+.pill.live{background:#e3f2fd;color:#1565c0}
+.hint{color:var(--muted);font-size:.9rem;text-align:center;margin-top:1rem;line-height:1.4}
+.err{color:#8b1e1e;font-weight:600;text-align:center;margin-top:1rem;background:#ffeaea;padding:1rem;border-radius:.5rem}
+.success{color:#2d5016;font-weight:600;text-align:center;margin-top:1rem;background:#eafaf0;padding:1rem;border-radius:.5rem}
+.login{max-width:400px;margin:2rem auto}
+.assignment-item{padding:1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem;font-size:1rem}
+.assignment-item:last-child{border-bottom:none}
+.crew-member{padding:1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem;font-size:1rem;cursor:pointer;transition:background 0.2s}
+.crew-member:last-child{border-bottom:none}
+.crew-member:active{background:#f8f9fa}
+.loading{color:var(--muted);font-style:italic;text-align:center;padding:2rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.stat{text-align:center;padding:1rem;background:#f8f9fa;border-radius:.5rem}
+.stat-number{font-size:1.5rem;font-weight:700;color:var(--accent3)}
+.stat-label{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.method-options{display:grid;gap:.5rem;margin:1rem 0}
+.method-btn{padding:1rem;background:white;border:1px solid var(--border);border-radius:.5rem;cursor:pointer;text-align:center}
+.method-btn:active{background:#f5f5f5}
+.contact-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem}
+.contact-overlay.open{display:flex}
+.contact-popup{background:var(--card);border-radius:1rem;padding:2rem;max-width:400px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.3);position:relative}
+.contact-header{text-align:center;margin-bottom:1.5rem}
+.contact-name{font-size:1.3rem;font-weight:700;color:var(--accent3)}
+.contact-role{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+.contact-info{margin-bottom:1rem}
+.contact-label{font-size:.8rem;color:var(--muted);text-transform:uppercase;margin-bottom:.25rem}
+.contact-value{font-size:1rem;font-weight:600}
+.contact-phone{color:#007AFF;text-decoration:none;font-weight:600;padding:.5rem 1rem;background:#e3f2fd;border-radius:.5rem;display:inline-block;margin-top:.5rem}
+.contact-phone:active{color:#0056CC;background:#bbdefb}
+.contact-actions{display:grid;gap:.75rem;margin-top:1.5rem}
+.contact-btn{padding:1rem;border:none;border-radius:.5rem;cursor:pointer;font-weight:600;font-size:1rem;transition:all 0.2s}
+.contact-btn.text{background:#007AFF;color:white}
+.contact-btn.text:active{background:#0056CC}
+.contact-btn.close{background:#f8f9fa;color:var(--ink);border:1px solid var(--border)}
+.close-x{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--muted)}
+.punch-status{text-align:center;margin:1rem 0;padding:1rem;border-radius:.5rem}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="container login">
+    <div class="card">
+      <h2 style="text-align:center;margin-bottom:2rem;color:var(--accent3)">Motley-Motley</h2>
+      <input id="loginEmail" type="email" placeholder="Email" value="lucas@motleymotley.com">
+      <input id="loginPass" type="password" placeholder="Password" value="demo123">
+      <button class="btn" onclick="doLogin()">Login</button>
+      <div id="loginResult"></div>
+      <div class="hint">📊 Direct Google Sheets integration<br>Try: lucas@motleymotley.com / demo123</div>
+    </div>
+  </div>
+</div>
+
+<!-- Menu -->
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<div class="menu-drawer" id="menuDrawer">
+  <div class="menu-header">
+    <div class="menu-title">Motley-Motley</div>
+    <div class="menu-subtitle" id="menuUserInfo">Construction Schedule</div>
+  </div>
+  
+  <div class="menu-section">
+    <div class="menu-label">Navigation</div>
+    <button class="menu-item" onclick="showView('dashboard')">
+      <span class="menu-icon">🏠</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="menu-item" onclick="showView('schedule')">
+      <span class="menu-icon">📅</span>
+      <span>Daily Schedule</span>
+    </button>
+    <button class="menu-item" onclick="showView('hours')">
+      <span class="menu-icon">⏱️</span>
+      <span>My Hours</span>
+    </button>
+  </div>
+  
+  <div class="menu-section">
+    <div class="menu-label">Account</div>
+    <button class="menu-item" onclick="logout()">
+      <span class="menu-icon">🚪</span>
+      <span>Sign Out</span>
+    </button>
+  </div>
+</div>
+
+<!-- Contact Popup -->
+<div class="contact-overlay" id="contactOverlay" onclick="closeContactPopup()">
+  <div class="contact-popup" onclick="event.stopPropagation()">
+    <button class="close-x" onclick="closeContactPopup()">×</button>
+    <div class="contact-header">
+      <div class="contact-name" id="contactName">Employee Name</div>
+      <div class="contact-role" id="contactRole">Role</div>
+    </div>
+    
+    <div class="contact-info">
+      <div class="contact-label">📧 Email</div>
+      <div class="contact-value" id="contactEmail">email@motleymotley.com</div>
+    </div>
+    
+    <div class="contact-info">
+      <div class="contact-label">📱 Phone</div>
+      <div class="contact-value">
+        <a href="#" id="contactPhone" class="contact-phone">Click to Text</a>
+      </div>
+    </div>
+    
+    <div class="contact-actions">
+      <button class="contact-btn text" onclick="textEmployee()">💬 Send Text Message</button>
+      <button class="contact-btn close" onclick="closeContactPopup()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Configuration
+const GOOGLE_SHEETS_API_KEY = 'AIzaSyC90UQXLqo1haAdAEQHk9yM0PsdCS-6PdA';
+const SHEET_ID = '12WCpjJHWlxylAvCjltSeom14snGKDgJ0D09gONeFCJs';
+const SCHEDULE_SHEET_ID = '270416431';
+
+let currentUser = null;
+let employees = [];
+let currentView = 'dashboard';
+let currentCrewContacts = [];
+let selectedContact = null;
+let punchInProgress = false;
+
+// Utility functions
+function cleanPhoneNumber(phone) {
+  if (!phone) return '';
+  return phone.replace(/[^\d]/g, '');
+}
+
+function formatPhoneNumber(phone) {
+  if (!phone) return 'No phone number';
+  const cleaned = cleanPhoneNumber(phone);
+  if (cleaned.length === 10) {
+    return `(${cleaned.slice(0,3)}) ${cleaned.slice(3,6)}-${cleaned.slice(6)}`;
+  }
+  return phone;
+}
+
+// Load employees
+async function loadEmployees() {
+  try {
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Users?key=${GOOGLE_SHEETS_API_KEY}`);
+    
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    
+    const data = await response.json();
+    employees = [];
+    
+    if (data.values && data.values.length > 1) {
+      for (let i = 1; i < data.values.length; i++) {
+        const row = data.values[i];
+        if (row[0] && row[1]) {
+          employees.push({
+            username: row[0],
+            email: row[1],
+            password: row[2] || 'demo123',
+            role: row[3] || 'employee',
+            name: row[4] || row[0],
+            phone: row[5] || '',
+            status: row[6] || 'active',
+            enabled: row[7] !== 'FALSE'
+          });
+        }
+      }
+    }
+    
+    return { ok: true, count: employees.length };
+  } catch (error) {
+    console.error('Error loading employees:', error);
+    employees = [
+      {name: 'Lucas', email: 'lucas@motleymotley.com', password: 'demo123', role: 'foreman', phone: '5550101'},
+      {name: 'Admin', email: 'admin@motleymotley.com', password: 'admin123', role: 'admin', phone: '5550100'},
+      {name: 'Byron B', email: 'byron.b@motleymotley.com', password: 'demo123', role: 'employee', phone: '5091234567'},
+      {name: 'Jason A', email: 'jason.a@motleymotley.com', password: 'demo123', role: 'employee', phone: '5097654321'}
+    ];
+    return { ok: false, error: error.message, count: employees.length };
+  }
+}
+
+function findEmployeeByName(name) {
+  let employee = employees.find(emp => 
+    emp.name && emp.name.toLowerCase() === name.toLowerCase()
+  );
+  
+  if (!employee) {
+    employee = employees.find(emp => 
+      emp.name && (
+        emp.name.toLowerCase().includes(name.toLowerCase()) ||
+        name.toLowerCase().includes(emp.name.toLowerCase())
+      )
+    );
+  }
+  
+  return employee;
+}
+
+// Load assignments
+async function loadAssignments(foreman) {
+  try {
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/API_Today?key=${GOOGLE_SHEETS_API_KEY}`);
+    
+    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+    
+    const data = await response.json();
+    const assignments = { jobs: [], crew: [], locations: [] };
+    
+    if (data.values && data.values.length > 1) {
+      for (let i = 1; i < data.values.length; i++) {
+        const row = data.values[i];
+        const jobNumber = row[0] || '';
+        const jobName = row[1] || '';
+        const rowForeman = row[2] || '';
+        const employee = row[3] || '';
+        
+        if (rowForeman && 
+            (rowForeman.toLowerCase().includes(foreman.toLowerCase()) ||
+             foreman.toLowerCase().includes(rowForeman.toLowerCase()))) {
+          
+          const fullJobInfo = jobNumber ? `#${jobNumber} ${jobName}` : jobName;
+          if (fullJobInfo && !assignments.jobs.includes(fullJobInfo)) {
+            assignments.jobs.push(fullJobInfo);
+          }
+          if (employee && !assignments.crew.includes(employee)) {
+            assignments.crew.push(employee);
+          }
+          if (jobName && !assignments.locations.includes(jobName)) {
+            assignments.locations.push(jobName);
+          }
+        }
+      }
+    }
+    
+    return { ok: true, foreman, date: new Date().toDateString(), ...assignments };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+// REAL punch recording using Netlify function
+async function recordPunchToNetlify(punchType) {
+  try {
+    console.log('Recording punch via Netlify function:', punchType);
+    
+    // Get current job assignment
+    const assignments = await loadAssignments(currentUser.name);
+    let jobNumber = '';
+    let jobName = '';
+    
+    if (assignments.ok && assignments.jobs.length > 0) {
+      const firstJob = assignments.jobs[0];
+      if (firstJob.includes('#')) {
+        const parts = firstJob.split(' ');
+        jobNumber = parts[0].replace('#', '');
+        jobName = parts.slice(1).join(' ');
+      } else {
+        jobName = firstJob;
+      }
+    }
+    
+    const punchData = {
+      employee: {
+        name: currentUser.name,
+        email: currentUser.email,
+        role: currentUser.role
+      },
+      punchType: punchType,
+      jobNumber: jobNumber,
+      jobName: jobName
+    };
+    
+    console.log('Sending punch data:', punchData);
+    
+    // Call Netlify function
+    const response = await fetch('/.netlify/functions/punch', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(punchData)
+    });
+    
+    console.log('Netlify function response status:', response.status);
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Netlify function error: ${response.status} - ${errorText}`);
+    }
+    
+    const result = await response.json();
+    console.log('Punch result:', result);
+    return result;
+    
+  } catch (error) {
+    console.error('Error recording punch:', error);
+    return { ok: false, error: error.message };
+  }
+}
+
+// Contact functions
+function showContactInfo(employeeName) {
+  const employee = findEmployeeByName(employeeName);
+  
+  if (employee) {
+    selectedContact = employee;
+    
+    document.getElementById('contactName').textContent = employee.name;
+    document.getElementById('contactRole').textContent = employee.role || 'Employee';
+    document.getElementById('contactEmail').textContent = employee.email;
+    
+    const phoneElement = document.getElementById('contactPhone');
+    if (employee.phone && employee.phone.trim()) {
+      const cleanPhone = cleanPhoneNumber(employee.phone);
+      const displayPhone = formatPhoneNumber(employee.phone);
+      
+      phoneElement.textContent = displayPhone;
+      phoneElement.href = `sms:${cleanPhone}`;
+    } else {
+      phoneElement.textContent = 'No phone number';
+      phoneElement.href = '#';
+    }
+    
+    document.getElementById('contactOverlay').classList.add('open');
+  } else {
+    alert(`Contact info not found for ${employeeName}`);
+  }
+}
+
+function closeContactPopup() {
+  document.getElementById('contactOverlay').classList.remove('open');
+  selectedContact = null;
+}
+
+function textEmployee() {
+  if (selectedContact && selectedContact.phone) {
+    const cleanPhone = cleanPhoneNumber(selectedContact.phone);
+    const message = `Hi ${selectedContact.name}, this is ${currentUser.name} from Motley-Motley.`;
+    const smsUrl = `sms:${cleanPhone}?body=${encodeURIComponent(message)}`;
+    window.location.href = smsUrl;
+    closeContactPopup();
+  } else {
+    alert('No phone number available');
+  }
+}
+
+function textCrew() {
+  if (currentCrewContacts.length === 0) {
+    alert('No crew members found');
+    return;
+  }
+  
+  const phoneNumbers = [];
+  const crewNames = [];
+  
+  currentCrewContacts.forEach(crewMember => {
+    const employee = findEmployeeByName(crewMember);
+    
+    if (employee && employee.phone && employee.phone.trim()) {
+      const cleanPhone = cleanPhoneNumber(employee.phone);
+      if (cleanPhone && cleanPhone.length >= 10) {
+        phoneNumbers.push(cleanPhone);
+        crewNames.push(employee.name);
+      }
+    }
+  });
+  
+  if (phoneNumbers.length === 0) {
+    alert('No phone numbers found for crew members');
+    return;
+  }
+  
+  if (confirm(`📱 Text ${phoneNumbers.length} crew members?\n\n${crewNames.join('\n')}`)) {
+    const message = `Hi team! This is ${currentUser.name}. Assignment update from Motley-Motley.`;
+    const smsUrl = `sms:${phoneNumbers.join(',')}?body=${encodeURIComponent(message)}`;
+    window.location.href = smsUrl;
+  }
+}
+
+// Menu functions
+function openMenu() {
+  const overlay = document.getElementById('menuOverlay');
+  const drawer = document.getElementById('menuDrawer');
+  if (overlay && drawer) {
+    overlay.classList.add('open');
+    drawer.classList.add('open');
+  }
+}
+
+function closeMenu() {
+  const overlay = document.getElementById('menuOverlay');
+  const drawer = document.getElementById('menuDrawer');
+  if (overlay && drawer) {
+    overlay.classList.remove('open');
+    drawer.classList.remove('open');
+  }
+}
+
+function showView(view) {
+  currentView = view;
+  closeMenu();
+  
+  if (view === 'dashboard') {
+    showDashboard();
+  } else if (view === 'schedule') {
+    showScheduleView();
+  } else if (view === 'hours') {
+    showHoursView();
+  }
+}
+
+// Login function
+async function doLogin() {
+  const emailInput = document.getElementById('loginEmail');
+  const passwordInput = document.getElementById('loginPass');
+  const loginResult = document.getElementById('loginResult');
+  
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
+  
+  loginResult.innerHTML = '<div style="color:var(--muted);text-align:center;padding:1rem">🔄 Connecting...</div>';
+  
+  try {
+    await loadEmployees();
+    const user = employees.find(u => u.email.toLowerCase() === email && u.password === password);
+    
+    if (user) {
+      currentUser = user;
+      showDashboard();
+    } else {
+      loginResult.innerHTML = `<div class="err">❌ Invalid credentials</div>`;
+    }
+  } catch (error) {
+    loginResult.innerHTML = `<div class="err">❌ Login error: ${error.message}</div>`;
+  }
+}
+
+function createHeader() {
+  return `
+    <div class="topbar">
+      <button class="hamburger" onclick="openMenu()">☰</button>
+      <div class="brand">Motley-Motley</div>
+      <div class="who">${currentUser.role} — ${currentUser.name}</div>
+    </div>
+  `;
+}
+
+// Dashboard
+async function showDashboard() {
+  document.getElementById('app').innerHTML = createHeader() + `
+    <div class="container">
+      <div class="card">
+        <h3>⏰ Clock In / Out</h3>
+        <div style="text-align:center;margin:1rem 0">
+          <div style="font-size:1.1rem;font-weight:600">${new Date().toLocaleTimeString()}</div>
+          <div style="color:var(--muted);font-size:.9rem">${new Date().toLocaleDateString()}</div>
+        </div>
+        <button class="btn" onclick="punch('in')" ${punchInProgress ? 'disabled' : ''}>
+          ${punchInProgress ? '⏳ Recording...' : '🟢 Clock In'}
+        </button>
+        <button class="btn secondary" onclick="punch('out')" ${punchInProgress ? 'disabled' : ''}>
+          ${punchInProgress ? '⏳ Recording...' : '🔴 Clock Out'}
+        </button>
+        <div id="punchStatus" class="punch-status" style="display:none"></div>
+      </div>
+      
+      <div class="card">
+        <h3>📋 Today's Assignment</h3>
+        <div id="assignmentSummary" class="loading">🔄 Loading...</div>
+        <div class="stats" id="statsGrid" style="display:none">
+          <div class="stat">
+            <div class="stat-number" id="jobCount">0</div>
+            <div class="stat-label">Jobs</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number" id="crewCount">0</div>
+            <div class="stat-label">Crew</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3>🔨 Jobs Today</h3>
+        <div id="jobsList" class="loading">Loading...</div>
+      </div>
+      
+      <div class="card">
+        <div class="section-header">
+          <h3>👷 Your Crew</h3>
+          <button class="btn text-crew" onclick="textCrew()">💬 Text Crew</button>
+        </div>
+        <div id="crewList" class="loading">Loading...</div>
+      </div>
+      
+      <div class="card">
+        <button class="btn" onclick="refreshData()">🔄 Refresh Data</button>
+        <div id="refreshTime" style="text-align:center;color:var(--muted);font-size:.8rem;margin-top:1rem"></div>
+      </div>
+    </div>
+  `;
+  
+  const menuUserInfo = document.getElementById('menuUserInfo');
+  if (menuUserInfo) {
+    menuUserInfo.textContent = `${currentUser.role} — ${currentUser.name}`;
+  }
+  
+  refreshData();
+}
+
+// Hours View
+async function showHoursView() {
+  document.getElementById('app').innerHTML = createHeader() + `
+    <div class="container">
+      <div class="card">
+        <button class="btn back" onclick="showView('dashboard')">← Back to Dashboard</button>
+        <h3>⏱️ My Hours</h3>
+        
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-number" id="weekHours">0.0</div>
+            <div class="stat-label">This Week</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number" id="todayHours">0.0</div>
+            <div class="stat-label">Today</div>
+          </div>
+        </div>
+        
+        <div id="hoursDetails" class="loading">🔄 Loading hours...</div>
+      </div>
+    </div>
+  `;
+  
+  loadHoursData();
+}
+
+async function loadHoursData() {
+  try {
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Hours?key=${GOOGLE_SHEETS_API_KEY}`);
+    
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    
+    const data = await response.json();
+    
+    if (data.values && data.values.length > 1) {
+      let weekHours = 0;
+      let todayHours = 0;
+      const today = new Date().toDateString();
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      
+      const userPunches = [];
+      
+      for (let i = 1; i < data.values.length; i++) {
+        const row = data.values[i];
+        if (row[4] === currentUser.email) {
+          const punchDate = new Date(row[1]);
+          const hours = parseFloat(row[3]) || 0;
+          
+          userPunches.push({
+            date: row[1],
+            time: row[2],
+            hours: hours,
+            type: row[0].includes('in_') ? 'in' : 'out',
+            job: row[8] || ''
+          });
+          
+          if (punchDate >= weekAgo && hours > 0) {
+            weekHours += hours;
+          }
+          
+          if (row[1] === today && hours > 0) {
+            todayHours += hours;
+          }
+        }
+      }
+      
+      document.getElementById('weekHours').textContent = weekHours.toFixed(1);
+      document.getElementById('todayHours').textContent = todayHours.toFixed(1);
+      
+      if (userPunches.length > 0) {
+        const recentPunches = userPunches.slice(-10).reverse();
+        
+        document.getElementById('hoursDetails').innerHTML = `
+          <h4>Recent Punches</h4>
+          <div style="max-height:300px;overflow-y:auto">
+            ${recentPunches.map(punch => `
+              <div class="punch-item">
+                <div>
+                  <span style="color:${punch.type === 'in' ? '#4caf50' : '#f44336'};font-weight:600">
+                    ${punch.type === 'in' ? '🟢 IN' : '🔴 OUT'}
+                  </span>
+                  <span style="margin-left:.5rem">${punch.time}</span>
+                </div>
+                <div style="text-align:right">
+                  <div>${punch.date}</div>
+                  ${punch.hours ? `<div style="font-size:.8rem;color:var(--muted)">${punch.hours}h</div>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        document.getElementById('hoursDetails').innerHTML = `<div class="hint">No punch data found</div>`;
+      }
+      
+    } else {
+      document.getElementById('hoursDetails').innerHTML = `<div class="hint">Hours sheet is empty</div>`;
+    }
+    
+  } catch (error) {
+    console.error('Error loading hours:', error);
+    document.getElementById('hoursDetails').innerHTML = `<div class="err">❌ Error: ${error.message}</div>`;
+  }
+}
+
+// Schedule View
+function showScheduleView() {
+  document.getElementById('app').innerHTML = createHeader() + `
+    <div class="container">
+      <div class="card">
+        <button class="btn back" onclick="showView('dashboard')">← Back</button>
+        
+        <div style="text-align:center;margin-bottom:1rem">
+          <h3 style="margin:0;color:#4a4a4a">📅 Daily Schedule</h3>
+          <div class="pill" style="margin-top:.5rem;background:#ff9800;color:white">📄 PDF View</div>
+        </div>
+        
+        <div class="method-options">
+          <div class="method-btn" onclick="openDirectPDF()">
+            <div style="font-size:1.2rem;margin-bottom:.5rem">📄</div>
+            <div style="font-weight:600">Open PDF</div>
+          </div>
+          
+          <div class="method-btn" onclick="downloadPDF()">
+            <div style="font-size:1.2rem;margin-bottom:.5rem">📥</div>
+            <div style="font-weight:600">Download PDF</div>
+          </div>
+        </div>
+        
+        <div id="scheduleViewer" style="margin-top:1rem"></div>
+      </div>
+    </div>
+  `;
+}
+
+function openDirectPDF() {
+  const pdfUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=pdf&gid=${SCHEDULE_SHEET_ID}&portrait=false&size=A3&gridlines=true&printtitle=false&attachment=false`;
+  window.open(pdfUrl, '_blank');
+  
+  document.getElementById('scheduleViewer').innerHTML = `
+    <div style="text-align:center;padding:2rem;background:#e8f5e8;border-radius:.5rem">
+      <div style="font-size:1.2rem">✅ PDF Opened!</div>
+    </div>
+  `;
+}
+
+function downloadPDF() {
+  const pdfUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=pdf&gid=${SCHEDULE_SHEET_ID}&portrait=false&size=A3&gridlines=true&printtitle=false&attachment=true`;
+  
+  const link = document.createElement('a');
+  link.href = pdfUrl;
+  link.download = `Motley-Schedule-${new Date().toISOString().split('T')[0]}.pdf`;
+  link.target = '_blank';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  document.getElementById('scheduleViewer').innerHTML = `
+    <div style="text-align:center;padding:2rem;background:#fff9c4;border-radius:.5rem">
+      <div style="font-size:1.2rem">📥 Download Started!</div>
+    </div>
+  `;
+}
+
+async function refreshData() {
+  if (!currentUser) return;
+  
+  const assignmentData = await loadAssignments(currentUser.name);
+  
+  if (assignmentData.ok) {
+    currentCrewContacts = assignmentData.crew || [];
+    
+    const jobCount = document.getElementById('jobCount');
+    const crewCount = document.getElementById('crewCount');
+    const statsGrid = document.getElementById('statsGrid');
+    
+    if (jobCount) jobCount.textContent = assignmentData.jobs.length;
+    if (crewCount) crewCount.textContent = assignmentData.crew.length;
+    if (statsGrid) statsGrid.style.display = 'grid';
+    
+    const assignmentSummary = document.getElementById('assignmentSummary');
+    if (assignmentSummary) {
+      assignmentSummary.innerHTML = `
+        <div><strong>📊 Foreman:</strong> ${currentUser.name}</div>
+        <div><strong>📅 Date:</strong> ${assignmentData.date}</div>
+        <div><strong>⚡ Status:</strong> <span class="pill live">Live Data</span></div>
+      `;
+    }
+    
+    const jobsList = document.getElementById('jobsList');
+    if (jobsList) {
+      jobsList.innerHTML = assignmentData.jobs.length ? 
+        assignmentData.jobs.map(job => `<div class="assignment-item">📋 ${job}</div>`).join('') :
+        '<div class="hint">No jobs assigned today</div>';
+    }
+      
+    const crewList = document.getElementById('crewList');
+    if (crewList) {
+      if (assignmentData.crew.length > 0) {
+        crewList.innerHTML = assignmentData.crew.map(member => {
+          const employee = findEmployeeByName(member);
+          const hasPhone = employee && employee.phone && employee.phone.trim();
+          
+          return `
+            <div class="crew-member" onclick="showContactInfo('${member}')">
+              <span>👷</span>
+              <div style="flex:1">
+                <div style="font-weight:600">${member}</div>
+                ${hasPhone ? 
+                  `<div style="font-size:.8rem;color:#007AFF">📱 ${formatPhoneNumber(employee.phone)}</div>` : 
+                  `<div style="font-size:.8rem;color:#ff4444">❌ No phone number</div>`
+                }
+              </div>
+              <span style="color:var(--muted)">💬</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        crewList.innerHTML = '<div class="hint">No crew assigned today</div>';
+      }
+    }
+      
+    const refreshTime = document.getElementById('refreshTime');
+    if (refreshTime) {
+      refreshTime.innerHTML = `📊 Updated: ${new Date().toLocaleTimeString()}`;
+    }
+  }
+}
+
+// REAL Punch Function - Uses Netlify function to write to Google Sheets
+async function punch(type) {
+  if (punchInProgress) return;
+  
+  const time = new Date().toLocaleTimeString();
+  const date = new Date().toLocaleDateString();
+  const message = `${currentUser.name}\n${type === 'in' ? '🟢 CLOCK IN' : '🔴 CLOCK OUT'}\n${time} - ${date}`;
+  
+  if (confirm(message + '\n\nRecord this punch to Hours sheet?')) {
+    punchInProgress = true;
+    
+    const punchStatus = document.getElementById('punchStatus');
+    if (punchStatus) {
+      punchStatus.style.display = 'block';
+      punchStatus.innerHTML = `<div style="background:#fff9c4;padding:1rem;border-radius:.5rem">⏳ Recording to Hours sheet...</div>`;
+    }
+    
+    try {
+      const result = await recordPunchToNetlify(type);
+      
+      if (result.ok) {
+        if (punchStatus) {
+          punchStatus.innerHTML = `
+            <div style="background:#eafaf0;padding:1rem;border-radius:.5rem">
+              ✅ ${result.message}!<br>
+              📊 Saved to Hours sheet<br>
+              🕐 ${result.time}<br>
+              ${result.job ? `🔨 ${result.job}` : ''}
+            </div>
+          `;
+        }
+        
+        setTimeout(() => {
+          if (punchStatus) punchStatus.style.display = 'none';
+        }, 4000);
+        
+      } else {
+        if (punchStatus) {
+          punchStatus.innerHTML = `<div style="background:#ffeaea;padding:1rem;border-radius:.5rem">❌ Error: ${result.error}</div>`;
+        }
+      }
+    } catch (error) {
+      console.error('Punch error:', error);
+      if (punchStatus) {
+        punchStatus.innerHTML = `<div style="background:#ffeaea;padding:1rem;border-radius:.5rem">❌ Connection error: ${error.message}</div>`;
+      }
+    } finally {
+      punchInProgress = false;
+    }
+  }
+}
+
+function logout() {
+  if (confirm('Sign out?')) {
+    currentUser = null;
+    location.reload();
+  }
+}
+
+console.log('🚀 Motley-Motley App Starting...');
+console.log('📊 Netlify Functions enabled for Google Sheets writing');
+</script>
+</body>
+</html>
